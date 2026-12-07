@@ -52,3 +52,9 @@ O histórico fica em `dados-locais/historico.sqlite`. A interface exibe os 200 e
 - `npm.cmd run test:outlook` testa a conexão COM e preenche seis mensagens em memória. O comando termina antes da gravação.
 
 Consulte [TESTES.md](TESTES.md) para os resultados da execução.
+
+## Versão na Vercel
+
+A Vercel publica a mesma interface do painel. A importação de Excel, a validação e a prévia funcionam no navegador. O arquivo escolhido permanece na aba e o histórico da versão web registra as operações dessa sessão. Use **Abrir painel local** para acessar o servidor Windows e salvar rascunhos no Outlook.
+
+O `vercel.json` da raiz usa `npm.cmd run build:web` na pasta `automacao-binatek`. A saída `dist/` contém a interface, uma amostra fictícia e o modelo de e-mail.

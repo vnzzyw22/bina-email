@@ -1,4 +1,8 @@
 const el = (id) => document.getElementById(id)
+const web = document.documentElement.dataset.mode === 'web'
+  ? await import('/browser-mode.js')
+  : null
+const openLocalPanel = () => window.open('http://127.0.0.1:3030/', '_blank', 'noopener')
 const rowLabels = {
   pending: 'Pendente', processing: 'Em andamento', processed: 'Processado',
   invalid: 'Com erro', error: 'Com erro',
@@ -22,6 +26,7 @@ const set = (id, value) => {
 }
 
 async function request(path, options) {
+  if (web) return web.request(path, options)
   const response = await fetch(path, options)
   const payload = await response.json()
   if (!response.ok) throw new Error(payload.error)
@@ -37,7 +42,7 @@ function showSelection(refresh = false) {
     button.setAttribute('aria-pressed', String(Number(button.dataset.line) === selected))
   }
   if (!row) {
-    frame.removeAttribute('src')
+    frame.removeAttribute(web ? 'srcdoc' : 'src')
     return
   }
   set('company', row.company || 'Empresa em branco')
@@ -48,6 +53,11 @@ function showSelection(refresh = false) {
   const issue = [...row.issues, row.failure].filter(Boolean).join(' ')
   set('issue', issue)
   el('issue').hidden = !issue
+  if (web) {
+    const html = web.renderMail(row)
+    if (frame.srcdoc !== html) frame.srcdoc = html
+    return
+  }
   const src = `/api/preview?line=${row.line}`
   if (refresh || frame.getAttribute('src') !== src) frame.setAttribute('src', src)
 }
@@ -98,6 +108,7 @@ function render(next, reset = false) {
     checking: 'Verificando Outlook…',
     error: 'Falha na conexão com o Outlook',
     unknown: 'Outlook ainda não verificado',
+    web: 'Outlook disponível no painel local',
   }
   set('outlook-status', labels[connection.status])
   el('outlook-status').dataset.status = connection.status
@@ -153,7 +164,7 @@ async function refresh() {
     const next = await request('/api/state')
     if (!busy) render(next)
   } catch {
-    if (!busy) set('message', 'A aplicação local está indisponível. Confira o terminal.')
+    if (!busy) set('message', web ? 'Não foi possível carregar o painel.' : 'A aplicação local está indisponível. Confira o terminal.')
   }
 }
 
@@ -164,8 +175,13 @@ el('file').addEventListener('change', () => {
   el('file').value = ''
 })
 el('sample').addEventListener('click', () => operate('/api/sample', undefined, true))
-el('start').addEventListener('click', () => operate('/api/start'))
+el('start').addEventListener('click', web ? openLocalPanel : () => operate('/api/start'))
 el('stop').addEventListener('click', () => operate('/api/stop'))
-el('check').addEventListener('click', () => operate('/api/outlook'))
+el('check').addEventListener('click', web ? openLocalPanel : () => operate('/api/outlook'))
+if (web) {
+  set('intro-description', 'Carregue os contatos e revise a prévia. Para salvar rascunhos, abra o painel local no Windows e carregue a planilha nele.')
+  set('check', 'Abrir painel local')
+  set('start', 'Criar rascunhos no Windows')
+}
 await refresh()
-setInterval(refresh, 1200)
+if (!web) setInterval(refresh, 1200)
