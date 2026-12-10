@@ -88,11 +88,17 @@ export function createAgent({ id, send, history, outlook, config, templates, clo
       if (run.stopping) return finish('paused')
       await flow.start({ id: prepared.id, confirmed: true }, {
         beforeDraft: async (line) => {
-          if (run.stopping) return false
-          try {
-            const result = await send('step', { id: job.id, lease: job.lease, task: run.tasks.get(line) })
-            if (result.run && !run.stopping) return true
-          } catch {}
+          // Uma falha de rede isolada (ou o Neon saindo da suspensão) não deve pausar o lote: tenta mais duas vezes.
+          // Uma resposta run:false do site é definitiva e não é repetida; o servidor também recusa repetir a mesma tarefa na mesma reserva.
+          for (let attempt = 0; attempt < 3 && !run.stopping; attempt++) {
+            try {
+              const result = await send('step', { id: job.id, lease: job.lease, task: run.tasks.get(line) })
+              if (result.run && !run.stopping) return true
+              break
+            } catch {
+              if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 1500 * (attempt + 1)))
+            }
+          }
           run.stopping = true
           return false
         },

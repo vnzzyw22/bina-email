@@ -214,8 +214,36 @@ export function mountCampaignPanel({ el, getSheet, isSheetBusy, dateFormat }) {
   el('agent-copy').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(el('agent-code').textContent) } catch { setError('Selecione e copie o código exibido.') }
   })
-  el('agent-revoke').addEventListener('click', () => {
-    if (agent() && window.confirm('Revogar este notebook e encerrar a campanha ativa dele?')) action({ action: 'revoke', id: agent().id })
+  // Confirmação no visual do site, no lugar do window.confirm do navegador. Resolve true só no botão de ação.
+  function ask({ title, text, ok, danger = false }) {
+    const dialog = el('ask-dialog')
+    set('ask-title', title)
+    set('ask-text', text)
+    set('ask-ok', ok)
+    el('ask-ok').className = danger ? 'danger' : 'primary'
+    return new Promise((resolve) => {
+      const finish = (value) => {
+        el('ask-ok').removeEventListener('click', yes)
+        el('ask-cancel').removeEventListener('click', no)
+        dialog.removeEventListener('close', no)
+        if (dialog.open) dialog.close()
+        resolve(value)
+      }
+      const yes = () => finish(true)
+      const no = () => finish(false)
+      el('ask-ok').addEventListener('click', yes)
+      el('ask-cancel').addEventListener('click', no)
+      dialog.addEventListener('close', no) // Esc fecha como "Voltar"
+      dialog.showModal()
+    })
+  }
+
+  el('agent-revoke').addEventListener('click', async () => {
+    const device = agent()
+    if (device && await ask({ title: 'Revogar notebook', danger: true, ok: 'Revogar notebook',
+      text: `${device.label} perde o acesso ao site e a campanha ativa dele é encerrada. Os rascunhos já criados continuam no Outlook.` })) {
+      action({ action: 'revoke', id: device.id })
+    }
   })
   el('start').addEventListener('click', () => {
     if (el('start').disabled) return
@@ -240,12 +268,14 @@ export function mountCampaignPanel({ el, getSheet, isSheetBusy, dateFormat }) {
   })
   el('campaign-reviewed').addEventListener('change', render)
   for (const actionName of ['launch', 'approve', 'pause', 'resume', 'cancel']) {
-    el('campaign-' + actionName).addEventListener('click', () => {
+    el('campaign-' + actionName).addEventListener('click', async () => {
       if (!job() || el('campaign-' + actionName).disabled) return
-      if (actionName === 'cancel' && !window.confirm('Encerrar esta campanha e preservar os rascunhos já criados?')) return
+      if (actionName === 'cancel' && !(await ask({ title: 'Encerrar campanha', danger: true, ok: 'Encerrar campanha',
+        text: 'Os contatos pendentes não serão processados. Os rascunhos já criados continuam na pasta Rascunhos do Outlook.' }))) return
       if (actionName === 'launch') {
         const { connection } = data.agents.find((item) => item.id === job().agent)
-        if (!window.confirm(`Criar um rascunho piloto na conta ${connection.account}, pasta ${connection.folder}?`)) return
+        if (!(await ask({ title: 'Criar rascunho piloto', ok: 'Criar piloto',
+          text: `Um único rascunho será criado na conta ${connection.account}, pasta ${connection.folder}. Depois confira no Outlook antes de liberar os demais.` }))) return
       }
       void action({ action: actionName, id: job().id, confirmed: actionName === 'launch' || el('campaign-reviewed').checked })
     })
