@@ -1,0 +1,2 @@
+# Preserve the supplied Gmail HTML bytes across checkouts.
+email-gmail.html -text

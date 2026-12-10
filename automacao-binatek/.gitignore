@@ -1,4 +1,9 @@
 node_modules/
 dados-locais/
 dist/
+entrega-local/
 contatos-teste.xlsx
+.env
+.env.*
+!.env.example
+.env

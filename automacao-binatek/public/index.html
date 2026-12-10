@@ -3,76 +3,237 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#080e1c">
   <title>Binatek | Rascunhos no Outlook</title>
   <link rel="stylesheet" href="/style.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
   <header class="top">
-    <div class="wrap masthead">
-      <a class="brand" href="/" aria-label="Binatek, início"><span aria-hidden="true">B</span> Binatek</a>
-      <div class="connection">
-        <span id="outlook-status">Outlook ainda não verificado</span>
-        <button type="button" id="check" class="top-button">Verificar conexão</button>
-      </div>
-    </div>
-  </header>
-  <main class="wrap">
-    <section class="intro">
-      <div>
+    <div class="masthead">
+      <a class="brand" href="/" aria-label="Binatek, início">
+        <svg class="brand-mark" viewBox="0 0 32 32" width="34" height="34" aria-hidden="true" focusable="false">
+          <defs>
+            <linearGradient id="brand-gradient" x1="0" y1="0" x2=".4" y2="1">
+              <stop offset="0" stop-color="#0088ff"/>
+              <stop offset="1" stop-color="#02ffe8"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#brand-gradient)" fill-rule="evenodd" d="M16 1.5 28.6 8.75v14.5L16 30.5 3.4 23.25V8.75Z M10.5 8.5v15h7.2c3 0 5-1.6 5-4.1 0-1.8-1-3-2.6-3.5 1.2-.6 1.9-1.6 1.9-3 0-2.3-1.8-3.9-4.6-3.9Z M14.2 11.4h2.6c1 0 1.6.5 1.6 1.4s-.6 1.5-1.6 1.5h-2.6Z M14.2 17h3c1.1 0 1.8.6 1.8 1.6s-.7 1.7-1.8 1.7h-3Z"/>
+        </svg>
+        <span class="brand-name">Binatek</span>
+      </a>
+      <div class="app-title">
         <h1>Rascunhos no Outlook</h1>
         <p id="intro-description">Carregue os contatos, revise a prévia e salve os rascunhos no Outlook clássico.</p>
       </div>
-      <span class="mode">Ambiente de teste</span>
-    </section>
-    <section class="toolbar" aria-label="Operações">
-      <div class="controls">
-        <button id="upload" type="button">Carregar planilha</button>
-        <input type="file" id="file" accept=".xlsx" hidden>
-        <button id="sample" type="button">Usar planilha de teste</button>
+      <div class="instruments">
+        <span id="execution-mode" class="mode">Modo de testes</span>
+        <div class="connection">
+          <span id="outlook-status">Outlook ainda não verificado</span>
+          <button type="button" id="check" class="top-button">Verificar conexão</button>
+        </div>
       </div>
-      <div class="controls">
-        <button id="stop" type="button" hidden>Interromper</button>
-        <button id="start" type="button" class="primary" disabled>Criar rascunhos no Outlook</button>
-      </div>
-      <p id="message" role="status">Selecione um arquivo Excel ou carregue os seis contatos de teste.</p>
-    </section>
-    <section class="metrics" aria-label="Status dos destinatários">
-      <div><span>Processados</span><strong id="processed">0</strong></div>
-      <div><span>Pendentes</span><strong id="pending">0</strong></div>
-      <div><span>Com erro</span><strong id="errors">0</strong></div>
-    </section>
-    <div class="workspace">
-      <section class="panel recipients" aria-labelledby="recipients-heading">
-        <header class="panel-header">
-          <h2 id="recipients-heading">Destinatários</h2>
-          <p id="filename">Nenhuma planilha carregada</p>
-        </header>
-        <ul id="contacts"></ul>
-      </section>
-      <section class="panel email" aria-labelledby="preview-heading">
-        <header class="panel-header">
-          <h2 id="preview-heading">Prévia do e-mail</h2>
-          <p id="preview-empty">Selecione um destinatário para visualizar o e-mail.</p>
-          <div id="details" hidden>
-            <h3 id="company"></h3>
-            <dl>
-              <dt>Para</dt><dd id="email"></dd>
-              <dt>Assunto</dt><dd id="subject"></dd>
-              <dt>Telefone</dt><dd id="phone"></dd>
-              <dt>Plano</dt><dd id="plan"></dd>
-            </dl>
-            <p id="issue" class="issue" hidden></p>
-          </div>
-        </header>
-        <iframe id="preview" title="E-mail personalizado" sandbox hidden></iframe>
-      </section>
     </div>
+  </header>
+
+  <p id="message" class="status-line" role="status">Selecione um arquivo Excel ou carregue os seis contatos de teste.</p>
+
+  <main class="console">
+    <section class="panel agent-panel" id="agent-panel" aria-labelledby="agent-heading" hidden>
+      <header class="panel-header"><h2 id="agent-heading">Notebook e Outlook</h2></header>
+      <div class="agent-controls">
+        <label class="select-field" for="agent-device">Notebook autorizado <select id="agent-device"></select></label>
+        <button id="agent-pair" type="button" class="action">Parear notebook</button>
+        <button id="agent-revoke" type="button" class="quiet" hidden>Revogar notebook</button>
+      </div>
+      <div id="agent-code-area" class="pilot-review" hidden>
+        <p>Cole este código no instalador do notebook. Ele é de uso único e expira em cinco minutos.</p>
+        <code id="agent-code"></code>
+        <button id="agent-copy" type="button" class="quiet">Copiar código</button>
+      </div>
+      <dl class="agent-details">
+        <dt>Conexão</dt><dd id="agent-connection">Consultando…</dd>
+        <dt>Último contato</dt><dd id="agent-seen">—</dd>
+        <dt>Conta do Outlook</dt><dd id="agent-account">—</dd>
+        <dt>Pasta</dt><dd id="agent-folder">—</dd>
+      </dl>
+      <p class="issue" id="agent-error" role="status" hidden></p>
+    </section>
+
+    <ol class="sequence" aria-label="Etapas do lote">
+      <li class="step" id="step-sheet" data-step="sheet">
+        <span class="node" aria-hidden="true">1</span>
+        <div class="step-body">
+          <h2 class="step-title">Planilha</h2>
+          <div class="slot">
+            <p id="filename">Nenhuma planilha carregada</p>
+            <p class="step-note" id="sheet-summary"></p>
+            <p class="step-note" id="active-template">Nenhum modelo vinculado</p>
+          </div>
+          <label class="select-field" for="template">Modelo para a próxima planilha
+            <select id="template"></select>
+          </label>
+          <div id="rejected-import" class="rejected" role="alert" hidden>
+            <p id="rejected-import-text"></p>
+            <button id="keep-sheet" type="button" class="quiet">Manter lista anterior</button>
+          </div>
+          <div class="controls">
+            <button id="upload" type="button" class="action">Carregar planilha</button>
+            <input type="file" id="file" accept=".xlsx" hidden>
+            <button id="sample" type="button" class="quiet">Usar planilha de teste</button>
+          </div>
+        </div>
+      </li>
+      <li class="step" id="step-contacts" data-step="contacts">
+        <span class="node" aria-hidden="true">2</span>
+        <div class="step-body">
+          <h2 class="step-title">Contatos</h2>
+          <p class="step-note" id="contacts-summary">Aparecem aqui depois da importação.</p>
+          <p class="step-note" id="contacts-blocked-notice" role="status" hidden></p>
+        </div>
+      </li>
+      <li class="step" id="step-preview" data-step="preview">
+        <span class="node" aria-hidden="true">3</span>
+        <div class="step-body">
+          <h2 class="step-title">Prévia</h2>
+          <p class="step-note" id="preview-summary">Selecione um contato na lista para conferir o e-mail.</p>
+        </div>
+      </li>
+      <li class="step" id="step-batch" data-step="batch">
+        <span class="node" aria-hidden="true">4</span>
+        <div class="step-body">
+          <h2 class="step-title">Lote</h2>
+          <p class="step-note" id="batch-note">Use o piloto para gravar só os primeiros contatos pendentes.</p>
+          <div id="pilot-review" class="pilot-review" hidden>
+            <p id="pilot-review-text"></p>
+            <label class="check-field"><input id="pilot-reviewed" type="checkbox"> Abri o rascunho piloto no Outlook e conferi destinatário, saudação, assunto, imagens e links</label>
+            <button id="approve-pilot" type="button" class="action" disabled>Liberar demais contatos</button>
+          </div>
+          <div class="controls batch-controls">
+            <label id="pilot-option" class="check-field"><input id="pilot" type="checkbox"> Piloto</label>
+            <label id="pilot-size-option" class="number-field" hidden>Contatos <input id="pilot-size" type="number" min="1" max="10000" step="1" value="3" required></label>
+            <button id="start" type="button" class="primary" disabled>Preparar lote</button>
+          </div>
+        </div>
+      </li>
+      <li class="step" id="step-drafts" data-step="drafts">
+        <span class="node" aria-hidden="true">5</span>
+        <div class="step-body">
+          <h2 class="step-title">Rascunhos</h2>
+          <section class="metrics" aria-label="Situação dos contatos">
+            <div class="metric metric-done"><strong id="processed">0</strong><span>Processados</span></div>
+            <div class="metric"><strong id="pending">0</strong><span>Pendentes</span></div>
+            <div class="metric metric-error"><strong id="errors">0</strong><span>Com erro</span></div>
+          </section>
+          <section id="confirmation" class="confirmation" aria-labelledby="confirmation-title" hidden>
+            <h3 id="confirmation-title">Confirmar lote de rascunhos</h3>
+            <dl id="confirmation-details"></dl>
+            <p class="safety">Nenhum e-mail é enviado. A aplicação só grava rascunhos na pasta indicada.</p>
+            <p id="campaign-blocked" class="issue" hidden></p>
+            <label id="fallback-option" class="check-field" hidden><input id="confirm-fallback" type="checkbox"> Confirmo o uso da conta alternativa exibida</label>
+            <label id="recovery-option" class="check-field" hidden><input id="retry-unconfirmed" type="checkbox"> Revisei manualmente os rascunhos e autorizo nova gravação se a busca dos itens sem confirmação não localizar o original</label>
+            <div class="controls">
+              <button id="confirm-start" type="button" class="primary">Confirmar e criar rascunhos</button>
+              <button id="cancel-confirmation" type="button" class="quiet">Fechar</button>
+            </div>
+          </section>
+          <div class="controls">
+            <button id="stop" type="button" class="danger" hidden>Interromper</button>
+          </div>
+        </div>
+      </li>
+    </ol>
+
+    <section class="panel recipients" aria-labelledby="recipients-heading">
+      <header class="panel-header">
+        <h2 id="recipients-heading">Destinatários</h2>
+      </header>
+      <div class="table-head" aria-hidden="true"><span>Linha</span><span>Contato</span><span>Situação</span></div>
+      <ul id="contacts"></ul>
+    </section>
+
+    <section class="panel email" aria-labelledby="preview-heading">
+      <header class="panel-header">
+        <h2 id="preview-heading">Prévia do e-mail</h2>
+        <p id="preview-empty">Selecione um destinatário para visualizar o e-mail.</p>
+      </header>
+      <div id="details" hidden>
+        <dl class="envelope">
+          <dt>Nome</dt><dd><h3 id="contact-name"></h3></dd>
+          <dt>Para</dt><dd id="email"></dd>
+          <dt>Assunto</dt><dd id="subject"></dd>
+        </dl>
+        <p id="issue" class="issue" hidden></p>
+        <button id="allow-reprocess" class="quiet" type="button" hidden>Permitir novo processamento</button>
+      </div>
+      <div class="mail-stage">
+        <iframe id="preview" title="E-mail personalizado" sandbox hidden></iframe>
+      </div>
+    </section>
+
     <section class="panel history" aria-labelledby="history-heading">
       <header class="panel-header"><h2 id="history-heading">Histórico de operações</h2></header>
       <p id="history-empty">Nenhuma operação registrada.</p>
       <ol id="history"></ol>
     </section>
+
+    <section class="panel agent-panel" id="campaign-panel" aria-labelledby="campaign-heading" hidden>
+      <header class="panel-header"><h2 id="campaign-heading">Campanhas no Outlook</h2></header>
+      <label class="select-field" for="campaign-select">Campanha <select id="campaign-select"></select></label>
+      <p id="campaign-status" role="status">Nenhuma campanha criada.</p>
+      <label class="campaign-progress" for="campaign-progress">Progresso <output id="campaign-percent">0%</output>
+        <progress id="campaign-progress" value="0" max="100"></progress>
+      </label>
+      <p id="campaign-totals"></p>
+      <div id="campaign-pilot" class="pilot-review" hidden>
+        <p>Abra o rascunho piloto no Outlook e confira o destinatário, o assunto, a saudação, as imagens e os links.</p>
+        <label class="check-field"><input id="campaign-reviewed" type="checkbox"> Revisei o piloto no Outlook</label>
+        <button id="campaign-approve" type="button" class="primary" disabled>Liberar demais contatos</button>
+      </div>
+      <div class="controls">
+        <button id="campaign-launch" type="button" class="primary" hidden>Criar rascunho piloto</button>
+        <button id="campaign-pause" type="button" class="danger" hidden>Pausar</button>
+        <button id="campaign-resume" type="button" class="action" hidden>Retomar</button>
+        <button id="campaign-cancel" type="button" class="quiet" hidden>Encerrar campanha</button>
+      </div>
+      <details id="campaign-results" hidden>
+        <summary>Resultados por linha da planilha</summary>
+        <div class="campaign-table"><table>
+          <thead><tr><th scope="col">Linha</th><th scope="col">Resultado</th><th scope="col">Tentativas</th></tr></thead>
+          <tbody id="campaign-rows"></tbody>
+        </table></div>
+      </details>
+    </section>
   </main>
+
+  <dialog id="campaign-confirm" class="sheet-replacement" aria-labelledby="campaign-confirm-heading">
+    <h2 id="campaign-confirm-heading">Conferir contatos no notebook</h2>
+    <p id="campaign-confirm-summary"></p>
+    <div class="controls">
+      <button id="campaign-back" type="button" class="quiet" autofocus>Voltar</button>
+      <button id="campaign-create" type="button" class="primary">Conferir lote</button>
+    </div>
+  </dialog>
+  <dialog id="sheet-replacement" class="sheet-replacement" aria-labelledby="sheet-replacement-title" aria-describedby="sheet-replacement-summary">
+    <h2 id="sheet-replacement-title">Trocar planilha</h2>
+    <p id="sheet-replacement-summary"></p>
+    <div class="controls">
+      <button id="cancel-sheet-replacement" type="button" class="quiet" autofocus>Cancelar</button>
+      <button id="confirm-sheet-replacement" type="button" class="primary">Confirmar troca</button>
+    </div>
+  </dialog>
+  <dialog id="reprocess-dialog" class="sheet-replacement" aria-labelledby="reprocess-title" aria-describedby="reprocess-explanation">
+    <h2 id="reprocess-title">Permitir novo processamento</h2>
+    <p id="reprocess-email"></p>
+    <p id="reprocess-explanation">Este contato já foi processado. A autorização vale apenas para este endereço e exige preparar e confirmar um novo lote.</p>
+    <h3>Histórico do contato</h3>
+    <ul id="reprocess-history" class="reprocess-history"></ul>
+    <div class="controls">
+      <button id="cancel-reprocess" type="button" class="quiet" autofocus>Cancelar</button>
+      <button id="confirm-reprocess" type="button" class="primary">Confirmar autorização</button>
+    </div>
+  </dialog>
 </body>
 </html>

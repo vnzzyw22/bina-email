@@ -1,0 +1,12 @@
+# Envia à Vercel somente o necessário para o build; .env, dados-locais, testes e rascunhos ficam fora.
+/*
+!/vercel.json
+!/middleware.js
+!/api
+!/automacao-binatek
+/automacao-binatek/*
+!/automacao-binatek/package.json
+!/automacao-binatek/package-lock.json
+!/automacao-binatek/src
+!/automacao-binatek/public
+!/automacao-binatek/templates

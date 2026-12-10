@@ -9,13 +9,19 @@
   "scripts": {
     "start": "node src/server.mjs",
     "build:web": "node src/build-web.mjs",
-    "test": "node --test test/app.test.mjs",
-    "test:outlook": "node test/manual-outlook.mjs"
+    "queue:migrate": "node src/migrate-campaigns.mjs",
+    "test": "node --test test/*.test.mjs",
+    "test:outlook": "node test/manual-outlook.mjs",
+    "package:agent": "node src/package-agent.mjs"
   },
   "dependencies": {
-    "read-excel-file": "9.3.25"
+    "fflate": "0.8.4",
+    "pg": "8.23.1",
+    "read-excel-file": "9.3.25",
+    "saxen": "11.2.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "esbuild": "0.28.2"
   }
 }
