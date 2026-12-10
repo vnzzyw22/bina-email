@@ -184,15 +184,33 @@ function Assert-DraftContent($item, $data) {
         }
         $recipient = $recipients.Item(1)
         if ($recipient.Type -ne 1) { throw 'O destinatário do rascunho não está no campo Para.' } # olTo
-        $smtp = ''
-        try {
-            $accessor = $recipient.PropertyAccessor
-            $smtp = [string]$accessor.GetProperty('http://schemas.microsoft.com/mapi/proptag/0x39FE001E') # PR_SMTP_ADDRESS
-        } catch {
-            $smtp = ''
+        $readSmtp = {
+            $value = ''
+            try {
+                $accessor = $recipient.PropertyAccessor
+                $value = [string]$accessor.GetProperty('http://schemas.microsoft.com/mapi/proptag/0x39FE001E') # PR_SMTP_ADDRESS
+            } catch {
+                $value = ''
+            } finally {
+                Release-Com $accessor
+            }
+            if (-not $value -and ([string]$recipient.Address).Contains('@')) { $value = [string]$recipient.Address }
+            $value.Trim()
         }
-        if (-not $smtp -and ([string]$recipient.Address).Contains('@')) { $smtp = [string]$recipient.Address }
-        if ($smtp.Trim() -ine $data.email) { throw 'O destinatário efetivo do rascunho difere do contato da planilha.' }
+        $smtp = & $readSmtp
+        if (-not $smtp) {
+            # Logo após o Save o Outlook pode ainda não ter resolvido o destinatário (endereço vazio).
+            try { [void]$recipient.Resolve() } catch {}
+            $smtp = & $readSmtp
+        }
+        if (-not $smtp) {
+            # Ainda sem resolução: aceita somente se o Para e o nome gravados são exatamente o endereço da planilha.
+            if (([string]$item.To).Trim() -ine $data.email -or ([string]$recipient.Name).Trim() -ine $data.email) {
+                throw 'O destinatário efetivo do rascunho difere do contato da planilha.'
+            }
+        } elseif ($smtp -ine $data.email) {
+            throw 'O destinatário efetivo do rascunho difere do contato da planilha.'
+        }
         if ([string]::IsNullOrWhiteSpace($item.Subject) -or $item.Subject -cne $data.subject) {
             throw 'O rascunho está sem assunto ou com assunto diferente do modelo. Confira o item antes de retomar.'
         }
