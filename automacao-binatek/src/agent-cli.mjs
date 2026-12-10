@@ -20,7 +20,8 @@ function accessCredential(action, input) {
   return new Promise((resolve, reject) => {
     const child = spawn(powershell, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', credentialScript, action],
       { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] })
-    const timer = setTimeout(() => child.kill(), 10_000)
+    // O primeiro PowerShell após o logon (antivírus, carga do .NET) pode levar mais de 10 s.
+    const timer = setTimeout(() => child.kill(), 30_000)
     let output = ''
     child.stdout.setEncoding('utf8').on('data', (value) => { output += value; if (output.length > 8192) child.kill() })
     child.stdin.on('error', () => {})
