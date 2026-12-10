@@ -3,6 +3,8 @@ import { fileURLToPath } from 'node:url'
 import { build } from 'esbuild'
 import { loadEnvFile } from 'node:process'
 import { loadTemplates } from './template.mjs'
+import { buildAgentZip } from './package-agent.mjs'
+import { validEmail } from './contact-data.mjs'
 
 const root = new URL('../', import.meta.url)
 try { loadEnvFile(fileURLToPath(new URL('.env', root))) } catch {}
@@ -28,7 +30,13 @@ const templatesModule = {
   },
 }
 
+// Pacote base do agente, servido atrás do Basic. O navegador acrescenta o código de pareamento ao baixar.
+const account = process.env.BINATEK_OUTLOOK_ACCOUNT?.trim().toLowerCase()
+if (account && !validEmail(account)) throw new Error('BINATEK_OUTLOOK_ACCOUNT deve ser um endereço de e-mail válido.')
+await mkdir(new URL('agente/', dist), { recursive: true })
+
 await Promise.all([
+  writeFile(new URL('agente/base.zip', dist), buildAgentZip(account ? { 'windows/padrao.json': JSON.stringify({ account }) } : {})),
   writeFile(new URL('index.html', dist), webIndex),
   ...['app.js', 'campaign-panel.js', 'style.css'].map((name) => copyFile(new URL(`public/${name}`, root), new URL(name, dist))),
   build({
@@ -38,6 +46,14 @@ await Promise.all([
     format: 'esm',
     platform: 'browser',
     plugins: [templatesModule],
+    minify: true,
+  }),
+  build({
+    entryPoints: [fileURLToPath(new URL('installer-web.mjs', import.meta.url))],
+    outfile: fileURLToPath(new URL('installer.js', dist)),
+    bundle: true,
+    format: 'esm',
+    platform: 'browser',
     minify: true,
   }),
 ])

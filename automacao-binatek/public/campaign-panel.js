@@ -207,6 +207,9 @@ export function mountCampaignPanel({ el, getSheet, isSheetBusy, dateFormat }) {
     set('agent-code', code)
     codeExpires = expiresAt
     el('agent-code-area').hidden = false
+    // O instalador leva o código embutido; se o download falhar, o código exibido continua valendo.
+    import('/installer.js').then(({ downloadInstaller }) => downloadInstaller({ code, origin: location.origin }))
+      .catch(() => setError('Não foi possível baixar o instalador. Tente de novo ou use o código exibido.'))
   }))
   el('agent-copy').addEventListener('click', async () => {
     try { await navigator.clipboard.writeText(el('agent-code').textContent) } catch { setError('Selecione e copie o código exibido.') }

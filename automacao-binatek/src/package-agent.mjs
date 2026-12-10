@@ -24,14 +24,20 @@ export function agentFiles() {
   return files
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+// extra: arquivos gerados (ex.: windows/padrao.json com a conta comercial padrão). Nunca recebe segredos.
+export function buildAgentZip(extra = {}) {
   const entries = {}
   // Data fixa nas entradas: o mesmo código gera o mesmo conteúdo.
   const mtime = new Date('2026-01-01T00:00:00Z')
   for (const file of agentFiles()) entries[file] = [readFileSync(join(root, file)), { mtime }]
+  for (const [file, text] of Object.entries(extra)) entries[file] = [Buffer.from(text), { mtime }]
+  return zipSync(entries, { level: 9 })
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const stamp = new Date().toISOString().replace(/\D/g, '').slice(0, 14)
   const target = join(root, 'entrega-local', 'Binatek-Agente-Windows-' + stamp.slice(0, 8) + '-' + stamp.slice(8) + '.zip')
   mkdirSync(join(root, 'entrega-local'), { recursive: true })
-  writeFileSync(target, zipSync(entries, { level: 9 }))
-  console.log('Pacote gerado com ' + Object.keys(entries).length + ' arquivos: entrega-local/' + target.split(/[\\/]/).pop())
+  writeFileSync(target, buildAgentZip())
+  console.log('Pacote gerado com ' + agentFiles().length + ' arquivos: entrega-local/' + target.split(/[\\/]/).pop())
 }

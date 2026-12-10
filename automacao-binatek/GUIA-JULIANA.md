@@ -13,23 +13,17 @@ Você vai usar duas coisas:
 
 1. Use o **Outlook clássico** (o ícone azul "Outlook", não o "Novo Outlook"). Ele precisa estar aberto com a conta comercial da Binatek.
 2. Tenha em mãos o **usuário e a senha do site**, que a TI fornece.
-3. Receba da TI o arquivo **`Binatek-Agente-Windows-….zip`**.
 
 ## 2. Instalar o agente (uma vez só)
 
-1. Clique com o botão direito no arquivo `.zip` e escolha **Extrair tudo…**. Extraia para uma pasta do seu computador, por exemplo Documentos.
-2. Abra o site, entre com usuário e senha e clique em **Parear notebook**. Aparece um código. Ele vale por **5 minutos**.
+1. Com o Outlook clássico aberto, entre no site e clique em **Baixar instalador do notebook**. O arquivo **`Binatek-Agente.zip`** é baixado. Ele vale por **30 minutos** e só funciona uma vez.
+2. Clique com o botão direito no arquivo baixado e escolha **Extrair tudo…** → **Extrair**.
 3. Na pasta extraída, abra a pasta **`windows`** e dê dois cliques em **`Instalar-Binatek`**.
    - Se o Windows mostrar "O Windows protegeu o computador", clique em **Mais informações** e em **Executar assim mesmo**.
-   - Se for a primeira instalação, o instalador pode baixar o Node.js. Aguarde. Isso pode levar alguns minutos.
-4. Responda às perguntas na janela preta:
-   - **Endereço do painel:** só aperte Enter.
-   - **Conta comercial no Outlook clássico:** digite o e-mail comercial exatamente como aparece no Outlook.
-   - **Usar apenas endereços fictícios .invalid?** Aperte Enter (não). Use "s" só se a TI pedir um teste.
-   - **Código de pareamento:** cole o código do site. Ele não aparece enquanto você digita, e isso é normal.
-   - **Iniciar automaticamente com a sessão?** Digite **s**. Assim o agente liga sozinho quando você entrar no Windows.
-5. Ao terminar, aparecem três atalhos na área de trabalho: **Iniciar Agente Binatek**, **Encerrar Agente Binatek** e **Parear Agente Binatek**.
-6. No site, clique em **Verificar conexão**. Confira se aparecem:
+   - Na primeira instalação, ele pode baixar o Node.js. Aguarde: isso pode levar alguns minutos.
+   - Não há perguntas para responder. Se o seu Outlook tiver mais de uma conta, a janela pede o **número** da conta comercial.
+4. Quando aparecer **"Pronto! Agente instalado e iniciado"**, aperte qualquer tecla para fechar a janela. O agente passa a ligar sozinho sempre que você entrar no Windows.
+5. No site, clique em **Verificar conexão**. Confira se aparecem:
    - **Outlook clássico conectado**
    - a sua **conta comercial**
    - a pasta **Rascunhos**
@@ -62,14 +56,14 @@ Enquanto os rascunhos estão sendo criados, deixe o **notebook ligado** e o **Ou
 | --- | --- |
 | **Agente desconectado** | Dê dois cliques em **Iniciar Agente Binatek** na área de trabalho, espere 30 segundos e clique em **Verificar conexão**. |
 | **Outlook clássico ou pasta indisponível** | Abra o Outlook clássico (não o "Novo Outlook") e clique em **Verificar conexão**. |
-| **Conta comercial ou pasta não confirmada** | O e-mail digitado na instalação é diferente da conta do Outlook. Use o atalho **Parear Agente Binatek** e informe a conta correta. |
+| **Conta comercial ou pasta não confirmada** | A conta escolhida na instalação não está disponível no Outlook. Abra o Outlook com a conta comercial, baixe um instalador novo no site e instale de novo. |
 | **O modelo instalado no notebook é diferente da prévia** | O pacote instalado é de uma versão diferente do site. Peça à TI o ZIP mais recente e instale de novo. |
-| **Os endereços da planilha precisam corresponder ao modo** | O agente foi instalado em modo de teste. Use **Parear Agente Binatek** e responda Enter (não) na pergunta dos endereços fictícios. |
+| **Os endereços da planilha precisam corresponder ao modo** | A planilha tem endereços de teste terminados em `.invalid`. Use a planilha real de contatos. |
 | **Já existe uma campanha ativa neste painel** | Termine, pause ou encerre a campanha atual antes de importar outra. |
 | **Sem confirmação. Confira Rascunhos antes de retomar.** | O Outlook demorou a responder. Abra Rascunhos e veja se aquele contato tem rascunho. Depois clique em **Retomar**: o sistema procura o rascunho existente e não cria outro. |
-| **Código inválido, expirado ou já utilizado** | Clique em **Parear notebook** de novo e use o código novo em até 5 minutos. |
+| A janela do instalador diz que o site **recusou a autorização** | O instalador já foi usado ou passou de 30 minutos. Baixe um novo no site e execute de novo. |
 | O site pede usuário e senha de novo | Use o usuário e a senha do site fornecidos pela TI. |
 
-Sempre que usar o atalho **Parear Agente Binatek**, gere antes um código novo em **Parear notebook** no site. Depois, selecione o notebook novo na lista e peça à TI para revogar o anterior.
+Para reinstalar ou trocar de notebook, basta baixar um instalador novo no site (**Baixar instalador do notebook**) e repetir o passo 2. Depois, peça à TI para revogar o notebook antigo na lista.
 
 Se o problema continuar, anote a mensagem exatamente como aparece e envie à TI. **Não** apague os arquivos da pasta `Binatek` do seu computador: eles guardam o histórico que evita rascunhos duplicados.

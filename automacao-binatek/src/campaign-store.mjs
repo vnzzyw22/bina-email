@@ -8,6 +8,8 @@ const hash = (value) => createHash('sha256').update(value).digest('hex')
 const json = (value) => JSON.stringify(value)
 const active = "state NOT IN ('completed','completed_with_errors','cancelled','expired')"
 const terminalTasks = "('created','existing','previous','blocked')"
+// O código vai embutido no instalador baixado: 30 minutos cobrem baixar, extrair e executar. Continua de uso único.
+const pairTtl = 30 * 60_000
 const reasons = new Set(['outlook', 'account', 'template', 'uncertain', 'batch', 'history'])
 const get = async (db, sql, params = []) => (await db.query(sql, params)).rows[0]
 const publicAgent = (row, now) => ({
@@ -65,8 +67,8 @@ export function createCampaignStore(db, key, { clock = Date.now } = {}) {
       const code = randomBytes(16).toString('hex')
       await tx.query('DELETE FROM binatek_queue.binatek_pair_codes WHERE expires_at <= $1', [now])
       await tx.query('INSERT INTO binatek_queue.binatek_pair_codes (digest,owner,expires_at) VALUES ($1,$2,$3)',
-        [hash(code), owner, now + 5 * 60_000])
-      return { code, expiresAt: now + 5 * 60_000 }
+        [hash(code), owner, now + pairTtl])
+      return { code, expiresAt: now + pairTtl }
     })
     check(result, 'Aguarde antes de gerar outro código.', 429)
     return result

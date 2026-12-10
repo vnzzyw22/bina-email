@@ -45,12 +45,12 @@
       <header class="panel-header"><h2 id="agent-heading">Notebook e Outlook</h2></header>
       <div class="agent-controls">
         <label class="select-field" for="agent-device">Notebook autorizado <select id="agent-device"></select></label>
-        <button id="agent-pair" type="button" class="action">Parear notebook</button>
+        <button id="agent-pair" type="button" class="action">Baixar instalador do notebook</button>
         <button id="agent-revoke" type="button" class="quiet" hidden>Revogar notebook</button>
       </div>
       <div id="agent-code-area" class="pilot-review" hidden>
-        <p>Cole este código no instalador do notebook. Ele é de uso único e expira em cinco minutos.</p>
-        <code id="agent-code"></code>
+        <p>O arquivo <strong>Binatek-Agente.zip</strong> foi baixado com a autorização embutida. No notebook, com o Outlook clássico aberto: extraia o ZIP, abra a pasta <strong>windows</strong> e dê dois cliques em <strong>Instalar-Binatek</strong>. Depois clique em <strong>Verificar conexão</strong>. O instalador vale por 30 minutos e uma única vez.</p>
+        <p>Se o atalho <strong>Parear Agente Binatek</strong> pedir um código, use: <code id="agent-code"></code></p>
         <button id="agent-copy" type="button" class="quiet">Copiar código</button>
       </div>
       <dl class="agent-details">
