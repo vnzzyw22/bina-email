@@ -48,10 +48,17 @@
         <button id="agent-pair" type="button" class="action">Baixar instalador do notebook</button>
         <button id="agent-revoke" type="button" class="quiet" hidden>Revogar notebook</button>
       </div>
-      <div id="agent-code-area" class="pilot-review" hidden>
-        <p>O arquivo <strong>Binatek-Agente.zip</strong> foi baixado com a autorização embutida. No notebook, com o Outlook clássico aberto: extraia o ZIP, abra a pasta <strong>windows</strong> e dê dois cliques em <strong>Instalar-Binatek</strong>. Depois clique em <strong>Verificar conexão</strong>. O instalador vale por 30 minutos e uma única vez.</p>
-        <p>Se o atalho <strong>Parear Agente Binatek</strong> pedir um código, use: <code id="agent-code"></code></p>
-        <button id="agent-copy" type="button" class="quiet">Copiar código</button>
+      <div id="agent-code-area" class="install-card" role="status" hidden>
+        <p class="install-title">Instalador baixado: <strong>Binatek-Agente.zip</strong></p>
+        <ol class="install-steps">
+          <li>Deixe o <strong>Outlook clássico</strong> aberto.</li>
+          <li>Clique com o botão direito no arquivo e escolha <strong>Extrair tudo</strong>.</li>
+          <li>Na pasta <strong>windows</strong>, dê dois cliques em <strong>Instalar-Binatek</strong>.</li>
+          <li>Quando aparecer <strong>Pronto!</strong>, clique em <strong>Verificar conexão</strong>.</li>
+        </ol>
+        <p class="install-note">Vale por 30 minutos e uma única vez. Código manual, se pedido:
+          <code id="agent-code"></code>
+          <button id="agent-copy" type="button" class="quiet">Copiar</button></p>
       </div>
       <dl class="agent-details">
         <dt>Conexão</dt><dd id="agent-connection">Consultando…</dd>
